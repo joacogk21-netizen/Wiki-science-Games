@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Fortnite Científico Royale</title>
+  <style>
+    body {
+      background: #0f172a;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    #game, #shop {
+      margin: 20px auto;
+      width: 80%;
+      padding: 20px;
+      border: 2px solid #73AAE2;
+      border-radius: 10px;
+      background: #1e293b;
+    }
+    .enemy {
+      background: #ef4444;
+      color: white;
+      padding: 15px;
+      margin: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-block;
+      font-size: 40px;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .enemy span {
+      display: block;
+      font-size: 16px;
+      margin-top: 5px;
+    }
+    .enemy:hover {
+      transform: scale(1.2);
+      background: #dc2626;
+    }
+    .item {
+      background: #22c55e;
+      color: white;
+      padding: 10px;
+      margin: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-block;
+      font-size: 18px;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .item:hover {
+      transform: scale(1.1);
+      background: #16a34a;
+    }
+    #status {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    #question {
+      font-size: 22px;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎮 Fortnite Científico Royale 🔬</h1>
+  <p>Dispara al enemigo correcto para sobrevivir y compra mejoras en la tienda.</p>
+  
+  <div id="game">
+    <p id="question"></p>
+    <div id="options"></div>
+  </div>
+  
+  <p id="status">Puntos: 0 | Energía: 3 | Arma: 🔫 Pistola</p>
+  
+  <div id="shop">
+    <h2>🛒 Tienda Científica</h2>
+    <div class="item" onclick="buy('bazooka')">💣 Bazooka (5 puntos)</div>
+    <div class="item" onclick="buy('laser')">⚡ Rayo Láser (8 puntos)</div>
+    <div class="item" onclick="buy('potion')">🧪 Poción de Inmortalidad (4 puntos)</div>
+  </div>
+  
+  <script>
+    let score = 0;
+    let energy = 3;
+    let currentQuestion = 0;
+    let weapon = "🔫 Pistola";
+    let immortalPotion = false;
+
+    const questions = [
+      { q: "¿Cuál es la fórmula del agua?", correct: "H2O", options: [
+        {emoji:"💧", text:"H2O"}, {emoji:"🔥", text:"CO2"}, {emoji:"🧂", text:"NaCl"} ]},
+      { q: "¿Qué planeta es el rojo?", correct: "Marte", options: [
+        {emoji:"🌕", text:"Venus"}, {emoji:"🔴", text:"Marte"}, {emoji:"🌀", text:"Júpiter"} ]},
+      { q: "Unidad básica de la vida:", correct: "Célula", options: [
+        {emoji:"⚛️", text:"Átomo"}, {emoji:"🧪", text:"Molécula"}, {emoji:"🧫", text:"Célula"} ]},
+      { q: "Gas que respiramos:", correct: "Oxígeno", options: [
+        {emoji:"🌬️", text:"Oxígeno"}, {emoji:"🟦", text:"Nitrógeno"}, {emoji:"💨", text:"CO2"} ]},
+      { q: "¿Cuál es la velocidad de la luz?", correct: "300000 km/s", options: [
+        {emoji:"⚡", text:"300000 km/s"}, {emoji:"🐢", text:"300 km/s"}, {emoji:"🚀", text:"30000 km/s"} ]},
+      { q: "¿Qué partícula tiene carga negativa?", correct: "Electrón", options: [
+        {emoji:"➖", text:"Electrón"}, {emoji:"➕", text:"Protón"}, {emoji:"⚛️", text:"Neutrón"} ]},
+      { q: "¿Cuál es el planeta más grande?", correct: "Júpiter", options: [
+        {emoji:"🪐", text:"Saturno"}, {emoji:"🌀", text:"Júpiter"}, {emoji:"🌍", text:"Tierra"} ]},
+      { q: "¿Qué científico formuló la teoría de la relatividad?", correct: "Einstein", options: [
+        {emoji:"👨‍🔬", text:"Einstein"}, {emoji:"👨‍🔬", text:"Newton"}, {emoji:"👨‍🔬", text:"Galileo"} ]},
+      { q: "¿Cuál es el metal líquido a temperatura ambiente?", correct: "Mercurio", options: [
+        {emoji:"🌡️", text:"Mercurio"}, {emoji:"🥇", text:"Oro"}, {emoji:"🥈", text:"Plata"} ]},
+      { q: "¿Qué órgano bombea la sangre?", correct: "Corazón", options: [
+        {emoji:"❤️", text:"Corazón"}, {emoji:"🧠", text:"Cerebro"}, {emoji:"🫁", text:"Pulmones"} ]}
+    ];
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+      document.getElementById("question").textContent = q.q;
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+      q.options.forEach(opt => {
+        const btn = document.createElement("div");
+        btn.className = "enemy";
+        btn.innerHTML = `${opt.emoji}<span>${opt.text}</span>`;
+        btn.onclick = () => shoot(opt.text);
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function shoot(answer) {
+      const q = questions[currentQuestion];
+      const status = document.getElementById("status");
+      if (answer === q.correct) {
+        score++;
+        status.textContent = `${weapon} 🎯 ¡Headshot! Puntos: ${score} | Energía: ${energy} | Arma: ${weapon}`;
+      } else {
+        if (immortalPotion) {
+          immortalPotion = false;
+          status.textContent = `🧪 La poción te salvó del error. Puntos: ${score} | Energía: ${energy} | Arma: ${weapon}`;
+        } else {
+          energy--;
+          status.textContent = `💥 Fallaste... Puntos: ${score} | Energía: ${energy} | Arma: ${weapon}`;
+        }
+      }
+      if (energy <= 0) {
+        alert("☠️ Game Over - El laboratorio fue destruido");
+        resetGame();
+        return;
+      }
+      currentQuestion++;
+      if (currentQuestion >= questions.length) {
+        alert("🏆 ¡Victoria Royale Científica!");
+        resetGame();
+      } else {
+        loadQuestion();
+      }
+    }
+
+    function buy(item) {
+      const status = document.getElementById("status");
+      if (item === "bazooka" && score >= 5) {
+        weapon = "💣 Bazooka";
+        score -= 5;
+      } else if (item === "laser" && score >= 8) {
+        weapon = "⚡ Rayo Láser";
+        score -= 8;
+      } else if (item === "potion" && score >= 4) {
+        immortalPotion = true;
+        score -= 4;
+      } else {
+        alert("No tienes suficientes puntos.");
+      }
+      status.textContent = `Puntos: ${score} | Energía: ${energy} | Arma: ${weapon}`;
+    }
+
+    function resetGame() {
+      score = 0;
+      energy = 3;
+      currentQuestion = 0;
+      weapon = "🔫 Pistola";
+      immortalPotion = false;
+      document.getElementById("status").textContent = `Puntos: ${score} | Energía: ${energy} | Arma: ${weapon}`;
+      loadQuestion();
+    }
+
+    // Inicializar
+    loadQuestion();
+  </script>
+</body>
+</html>
+ ];
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+      document.getElementById("question").textContent = q.q;
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+      q.options.forEach(opt => {
+        const btn = document.createElement("div");
+        btn.className = "enemy";
+        btn.innerHTML = `${opt.emoji}<span>${opt.text}</span>`;
+        btn.onclick = () => shoot(opt.text);
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function shoot(answer) {
+      const q = questions[currentQuestion];
+      const status = document.getElementById("status");
+      if (answer === q.correct) {
+        score++;
+        status.textContent = `${weapon} 🎯 ¡Headshot! Puntos: ${score} | Energía: ${energy} | Arma: ${weapon}`;
+      } else {
+        if (immortalPotion) {
+          immortalPotion = false;
+          status.textContent = `🧪 La poción te salvó del error. Puntos: ${score} | Energía: ${energy} | Arma: ${weapon}`;
+        } else {
+          energy--;
+          status.textContent = `💥 Fallaste... Puntos: ${score} | Energía: ${energy} | Arma: ${weapon}`;
+        }
+      }
+      if (energy <= 0) {
+        alert("☠️ Game Over - El laboratorio fue destruido");
+        resetGame();
+        return;
+      }
+      currentQuestion++;
+      if (currentQuestion >= questions.length) {
+        alert("🏆 ¡Victoria Royale Científica!");
+        resetGame();
+      } else {
+        loadQuestion();
+      }
+    }
+
+    function buy(item) {
+      const status = document.getElementById("status");
+      if (item === "bazooka" && score >= 5) {
+        weapon = "💣 Bazooka";
+        score -= 5;
+      } else if (item === "laser" && score >= 8) {
+        weapon = "⚡ Rayo Láser";
+        score -= 8;
+      } else if (item === "potion" && score >= 4) {
+        immortalPotion = true;
+        score -= 4;
+      } else {
+        alert("No tienes suficientes puntos.");
+      }
+      status.textContent = `Puntos: ${score} | Energía: ${energy} | Arma: ${weapon}`;
+    }
+
+    function resetGame() {
+      score = 0;
+      energy = 3;
+      currentQuestion = 0;
+      weapon = "🔫 Pistola";
+      immortalPotion = false;
+      document.getElementById("status").textContent = `Puntos: ${score} | Energía: ${energy} | Arma: ${weapon}`;
+      loadQuestion();
+    }
+
+    // Inicializar
+    loadQuestion();
+  </script>
+</body>
+</html> ];
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+      document.getElementById("question").textContent = q.q;
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+      q.options.forEach(opt => {
+        const btn = document.createElement("div");
+        btn.className = "enemy";
+        btn.innerHTML = `${opt.emoji}<span>${opt.text}</span>`;
+        btn.onclick = () => shoot(opt.text);
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function shoot(answer) {
+      const q = questions[currentQuestion];
+      const status = document.getElementById("status");
+      if (answer === q.correct) {
+        score++;
+        status.textContent = `${weapon} 🎯 ¡Headshot! Puntos: ${score} | Energía: ${energy} | Arma: ${weapon}`;
+      } else {
+        if (immortalPotion) {
+          immortalPotion = false;
+          status.textContent = `🧪 La poción te salvó del error. Puntos: ${score} | Energía: ${energy} | Arma: ${weapon}`;
+        } else {
+          energy--;
+          status.textContent = `💥 Fallaste... Puntos: ${score} | Energía: ${energy} | Arma: ${weapon}`;
+        }
+      }
+      if (energy <= 0) {
+        alert("☠️ Game Over - El laboratorio fue destruido");
+        resetGame();
+        return;
+      }
+      currentQuestion++;
+      if (currentQuestion >= questions.length) {
+        alert("🏆 ¡Victoria Royale Científica!");
+        resetGame();
+      } else {
+        loadQuestion();
+      }
+    }
+
+    function buy(item) {
+      const status = document.getElementById("status");
+      if (item === "bazooka" && score >= 5) {
+        weapon = "💣 Bazooka";
+        score -= 5;
+      } else if (item === "laser" && score >= 8) {
+        weapon = "⚡ Rayo Láser";
+        score -= 8;
+      } else if (item === "potion" && score >= 4) {
+        immortalPotion = true;
+        score -= 4;
+      } else {
+        alert("No tienes suficientes puntos.");
+      }
+      status.textContent = `Puntos: ${score} | Energía: ${energy} | Arma: ${weapon}`;
+    }
+
+    function resetGame() {
+      score = 0;
+      energy = 3;
+      currentQuestion = 0;
+      weapon = "🔫 Pistola";
+      immortalPotion = false;
+      document.getElementById("status").textContent = `Puntos: ${score} | Energía: ${energy} | Arma: ${weapon}`;
+      loadQuestion();
+    }
+
+    // Inicializar
+    loadQuestion();
+  </script>
+</body>
+</html>
