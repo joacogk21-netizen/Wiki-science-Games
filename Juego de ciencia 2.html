@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz Científico - 30 Preguntas</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body{
+      background: linear-gradient(135deg,#0f172a,#1e3a8a,#06b6d4);
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+      color:white;
+    }
+
+    .container{
+      width:100%;
+      max-width:850px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      border:1px solid rgba(255,255,255,0.2);
+      border-radius:20px;
+      padding:30px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.4);
+      animation: aparecer 0.7s ease;
+    }
+
+    @keyframes aparecer{
+      from{
+        opacity:0;
+        transform:translateY(20px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    h1{
+      text-align:center;
+      margin-bottom:20px;
+      font-size:2.5rem;
+      color:#fff;
+    }
+
+    .info{
+      display:flex;
+      justify-content:space-between;
+      margin-bottom:20px;
+      font-size:1.1rem;
+      font-weight:bold;
+    }
+
+    .question{
+      font-size:1.5rem;
+      margin-bottom:25px;
+      line-height:1.4;
+    }
+
+    .answers{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:15px;
+    }
+
+    button{
+      border:none;
+      padding:15px;
+      border-radius:12px;
+      font-size:1rem;
+      cursor:pointer;
+      transition:0.3s;
+      font-weight:bold;
+    }
+
+    .answer-btn{
+      background:#ffffff;
+      color:#111827;
+    }
+
+    .answer-btn:hover{
+      transform:scale(1.03);
+      background:#dbeafe;
+    }
+
+    .correct{
+      background:#22c55e !important;
+      color:white !important;
+    }
+
+    .wrong{
+      background:#ef4444 !important;
+      color:white !important;
+    }
+
+    .next-btn{
+      margin-top:25px;
+      width:100%;
+      background:#f59e0b;
+      color:white;
+      display:none;
+    }
+
+    .next-btn:hover{
+      background:#fbbf24;
+    }
+
+    .final-screen{
+      text-align:center;
+      display:none;
+    }
+
+    .final-screen h2{
+      font-size:2.2rem;
+      margin-bottom:20px;
+    }
+
+    .restart-btn{
+      background:#06b6d4;
+      color:white;
+      margin-top:20px;
+      width:100%;
+    }
+
+    .restart-btn:hover{
+      background:#22d3ee;
+    }
+
+    .progress{
+      width:100%;
+      height:12px;
+      background:rgba(255,255,255,0.2);
+      border-radius:10px;
+      overflow:hidden;
+      margin-bottom:20px;
+    }
+
+    .progress-bar{
+      height:100%;
+      width:0%;
+      background:#22c55e;
+      transition:0.4s;
+    }
+
+    @media(max-width:700px){
+      .answers{
+        grid-template-columns:1fr;
+      }
+
+      h1{
+        font-size:2rem;
+      }
+
+      .question{
+        font-size:1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <h1>🧪 Quiz Científico</h1>
+
+    <div id="game-screen">
+
+      <div class="progress">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+
+      <div class="info">
+        <span id="question-number">Pregunta 1/30</span>
+        <span id="score">Puntos: 0</span>
+      </div>
+
+      <div class="question" id="question">
+        Pregunta aquí...
+      </div>
+
+      <div class="answers" id="answers"></div>
+
+      <button class="next-btn" id="next-btn">Siguiente Pregunta</button>
+
+    </div>
+
+    <div class="final-screen" id="final-screen">
+      <h2 id="final-message"></h2>
+      <p id="final-score"></p>
+
+      <button class="restart-btn" onclick="restartGame()">
+        🔄 Jugar Otra Vez
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "¿Cuál es el planeta más grande del sistema solar?",
+        answers: ["Marte", "Júpiter", "Saturno", "Venus"],
+        correct: 1
+      },
+      {
+        question: "¿Qué gas respiramos principalmente?",
+        answers: ["Oxígeno", "Nitrógeno", "Helio", "Hidrógeno"],
+        correct: 1
+      },
+      {
+        question: "¿Cuál es la fórmula del agua?",
+        answers: ["CO2", "H2O", "NaCl", "O2"],
+        correct: 1
+      },
+      {
+        question: "¿Qué órgano bombea la sangre?",
+        answers: ["Pulmón", "Cerebro", "Corazón", "Riñón"],
+        correct: 2
+      },
+      {
+        question: "¿Cuál es la estrella del sistema solar?",
+        answers: ["Luna", "Marte", "Sol", "Venus"],
+        correct: 2
+      },
+      {
+        question: "¿Qué fuerza nos mantiene en el suelo?",
+        answers: ["Magnetismo", "Electricidad", "Gravedad", "Presión"],
+        correct: 2
+      },
+      {
+        question: "¿Cuál es el metal líquido?",
+        answers: ["Hierro", "Mercurio", "Plata", "Cobre"],
+        correct: 1
+      },
+      {
+        question: "¿Qué animal es el más rápido?",
+        answers: ["León", "Guepardo", "Águila", "Tigre"],
+        correct: 1
+      },
+      {
+        question: "¿Cuántos planetas hay en el sistema solar?",
+        answers: ["7", "8", "9", "10"],
+        correct: 1
+      },
+      {
+        question: "¿Qué estudia la biología?",
+        answers: ["Estrellas", "Vida", "Números", "Química"],
+        correct: 1
+      },
+      {
+        question: "¿Qué partícula tiene carga negativa?",
+        answers: ["Protón", "Neutrón", "Electrón", "Átomo"],
+        correct: 2
+      },
+      {
+        question: "¿Cuál es el hueso más largo del cuerpo?",
+        answers: ["Fémur", "Tibia", "Húmero", "Radio"],
+        correct: 0
+      },
+      {
+        question: "¿Qué vitamina produce el sol?",
+        answers: ["A", "B", "C", "D"],
+        correct: 3
+      },
+      {
+        question: "¿Cuál es el océano más grande?",
+        answers: ["Atlántico", "Pacífico", "Índico", "Ártico"],
+        correct: 1
+      },
+      {
+        question: "¿Qué instrumento mide terremotos?",
+        answers: ["Barómetro", "Termómetro", "Sismógrafo", "Microscopio"],
+        correct: 2
+      },
+      {
+        question: "¿Cuál es el satélite natural de la Tierra?",
+        answers: ["Marte", "Sol", "Luna", "Venus"],
+        correct: 2
+      },
+      {
+        question: "¿Qué animal pone huevos?",
+        answers: ["Ballena", "Murciélago", "Gallina", "Perro"],
+        correct: 2
+      },
+      {
+        question: "¿Cuál es el símbolo químico del oro?",
+        answers: ["Ag", "Au", "O", "Fe"],
+        correct: 1
+      },
+      {
+        question: "¿Qué estudia la astronomía?",
+        answers: ["Animales", "Plantas", "Espacio", "Cuerpo humano"],
+        correct: 2
+      },
+      {
+        question: "¿Qué tipo de energía usa el Sol?",
+        answers: ["Nuclear", "Eléctrica", "Eólica", "Química"],
+        correct: 0
+      },
+      {
+        question: "¿Qué planeta es conocido como el planeta rojo?",
+        answers: ["Júpiter", "Marte", "Saturno", "Urano"],
+        correct: 1
+      },
+      {
+        question: "¿Cuál es el proceso de las plantas para hacer alimento?",
+        answers: ["Respiración", "Fotosíntesis", "Digestión", "Evaporación"],
+        correct: 1
+      },
+      {
+        question: "¿Qué científico formuló la teoría de la relatividad?",
+        answers: ["Newton", "Darwin", "Einstein", "Tesla"],
+        correct: 2
+      },
+      {
+        question: "¿Qué órgano usamos para pensar?",
+        answers: ["Corazón", "Pulmón", "Cerebro", "Estómago"],
+        correct: 2
+      },
+      {
+        question: "¿Qué planeta tiene anillos?",
+        answers: ["Mercurio", "Saturno", "Venus", "Marte"],
+        correct: 1
+      },
+      {
+        question: "¿Qué estudia la química?",
+        answers: ["Materia", "Planetas", "Animales", "Historia"],
+        correct: 0
+      },
+      {
+        question: "¿Qué inventó Thomas Edison?",
+        answers: ["Teléfono", "Bombilla", "Radio", "Televisión"],
+        correct: 1
+      },
+      {
+        question: "¿Cuál es el centro del átomo?",
+        answers: ["Electrón", "Núcleo", "Protón", "Neutrón"],
+        correct: 1
+      },
+      {
+        question: "¿Qué sangre tiene más oxígeno?",
+        answers: ["Venosa", "Arterial", "Negra", "Azul"],
+        correct: 1
+      },
+      {
+        question: "¿Qué planeta está más cerca del Sol?",
+        answers: ["Mercurio", "Venus", "Tierra", "Marte"],
+        correct: 0
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const questionElement = document.getElementById("question");
+    const answersElement = document.getElementById("answers");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreElement = document.getElementById("score");
+    const questionNumber = document.getElementById("question-number");
+    const progressBar = document.getElementById("progress-bar");
+
+    function loadQuestion() {
+      resetState();
+
+      const q = questions[currentQuestion];
+
+      questionNumber.textContent =
+        `Pregunta ${currentQuestion + 1}/30`;
+
+      questionElement.textContent = q.question;
+
+      progressBar.style.width =
+        `${((currentQuestion) / questions.length) * 100}%`;
+
+      q.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.innerText = answer;
+        button.classList.add("answer-btn");
+
+        button.addEventListener("click", () =>
+          selectAnswer(index, button)
+        );
+
+        answersElement.appendChild(button);
+      });
+    }
+
+    function resetState() {
+      nextBtn.style.display = "none";
+      answersElement.innerHTML = "";
+    }
+
+    function selectAnswer(index, button) {
+
+      const correct = questions[currentQuestion].correct;
+      const buttons = document.querySelectorAll(".answer-btn");
+
+      buttons.forEach(btn => btn.disabled = true);
+
+      if(index === correct){
+        button.classList.add("correct");
+        score += 10;
+      }else{
+        button.classList.add("wrong");
+        buttons[correct].classList.add("correct");
+      }
+
+      scoreElement.textContent = `Puntos: ${score}`;
+
+      nextBtn.style.display = "block";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentQuestion++;
+
+      if(currentQuestion < questions.length){
+        loadQuestion();
+      }else{
+        finishGame();
+      }
+    });
+
+    function finishGame(){
+
+      document.getElementById("game-screen").style.display = "none";
+      document.getElementById("final-screen").style.display = "block";
+
+      progressBar.style.width = "100%";
+
+      let message = "";
+
+      if(score >= 250){
+        message = "🏆 ¡Excelente! Eres un genio de la ciencia.";
+      }else if(score >= 180){
+        message = "👏 ¡Muy bien! Tienes buenos conocimientos.";
+      }else{
+        message = "📚 Sigue practicando y mejorarás.";
+      }
+
+      document.getElementById("final-message").innerText = message;
+
+      document.getElementById("final-score").innerHTML =
+        `<h3>Puntuación Final: ${score} / 300</h3>`;
+    }
+
+    function restartGame(){
+      currentQuestion = 0;
+      score = 0;
+
+      document.getElementById("game-screen").style.display = "block";
+      document.getElementById("final-screen").style.display = "none";
+
+      scoreElement.textContent = "Puntos: 0";
+
+      loadQuestion();
+    }
+
+    loadQuestion();
+  </script>
+
+</body>
+</html>
